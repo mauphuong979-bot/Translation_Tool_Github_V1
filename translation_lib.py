@@ -2206,15 +2206,33 @@ def build_py_dictionary(py_vn_file, py_trans_file):
             py_dict[vn_clean] = (vn_orig, trans)
             
     # 2. Map table cells
-    for t_idx, (t_vn, t_trans) in enumerate(zip(doc_vn.tables, doc_trans.tables)):
-        if len(t_vn.rows) == len(t_trans.rows) and len(t_vn.columns) == len(t_trans.columns):
-            for r_idx in range(len(t_vn.rows)):
-                for c_idx in range(len(t_vn.columns)):
-                    vn_cell_text = t_vn.rows[r_idx].cells[c_idx].text.strip()
-                    trans_cell_text = t_trans.rows[r_idx].cells[c_idx].text.strip()
-                    vn_clean = clean_text(vn_cell_text)
-                    if vn_clean and trans_cell_text:
-                        py_dict[vn_clean] = (vn_cell_text, trans_cell_text)
+    # Rows may hold fewer cells than the table's column count (merged cells,
+    # gridBefore/gridAfter), so pair cells row by row instead of indexing by column.
+    def _row_cells(row):
+        try:
+            return row.cells
+        except Exception:
+            return ()
+
+    for t_vn, t_trans in zip(doc_vn.tables, doc_trans.tables):
+        try:
+            rows_vn = list(t_vn.rows)
+            rows_trans = list(t_trans.rows)
+        except Exception:
+            continue
+        if len(rows_vn) != len(rows_trans):
+            continue
+        for row_vn, row_trans in zip(rows_vn, rows_trans):
+            cells_vn = _row_cells(row_vn)
+            cells_trans = _row_cells(row_trans)
+            if len(cells_vn) != len(cells_trans):
+                continue
+            for c_vn, c_trans in zip(cells_vn, cells_trans):
+                vn_cell_text = c_vn.text.strip()
+                trans_cell_text = c_trans.text.strip()
+                vn_clean = clean_text(vn_cell_text)
+                if vn_clean and trans_cell_text:
+                    py_dict[vn_clean] = (vn_cell_text, trans_cell_text)
                         
     # Reset file pointers
     py_vn_file.seek(0)

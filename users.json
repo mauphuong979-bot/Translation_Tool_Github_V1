@@ -49,6 +49,12 @@
             "auto_fill": false
         },
         {
+            "username": "nghilt",
+            "password": "1",
+            "role": "user",
+            "auto_fill": false
+        },
+        {
             "username": "admin",
             "password": "9",
             "role": "admin",
