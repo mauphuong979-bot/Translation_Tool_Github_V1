@@ -55,11 +55,12 @@ def extract_metadata(file_stream):
         full_content = "\n".join(all_text)
         
         # 1. Company Name (Vietnamese)
-        # Anchor phrase: (gọi tắt là “Công ty”) đệ trình
+        # Anchor phrase: (gọi tắt là “Công ty”) đệ trình — or, in consolidated reports,
+        # (gọi tắt là “Công ty mẹ”) cùng ...; the first anchor in the paragraph follows the parent's name.
         # Regex handles: optional parentheses, various quote styles (“ ” " '), and flexible whitespace
         # We also ensure normalization to NFC matching the clean_text output.
         anchor_regex = re.compile(
-            r"(?:\(?)\s*g\u1ecdi t\u1eaft l\u00e0\s+[\u201c\"']C\u00f4ng ty[\u201d\"']\s*(?:\)?)\s*\u0111\u1ec7 tr\u00ecnh",
+            r"(?:\(?)\s*g\u1ecdi t\u1eaft l\u00e0\s+[\u201c\"']C\u00f4ng ty(?:\s+m\u1eb9)?[\u201d\"']\s*\)",
             re.IGNORECASE
         )
         

@@ -317,22 +317,19 @@ def _unsafe_reason(paragraph, comment_id, document, anchor_name):
     for tag in ("commentRangeStart", "commentRangeEnd", "commentReference"):
         if any(element.get(qn("w:id")) != comment_id for element in paragraph._p.iter(qn(f"w:{tag}"))):
             return "Có comment khác chồng lên đoạn này. Cần xử lý thủ công."
-    active_comments, active_bookmarks = set(), set()
+    # A bookmark still open when this paragraph starts encloses it whole (one ending inside it was already
+    # rejected by _bookmark_reason), e.g. Word's hidden _GoBack spanning the report: replacing the runs keeps
+    # its markers, which sit outside the paragraph, so it is not a reason to block.
+    active_comments = set()
     for element in document.element.iter():
         if element is paragraph._p:
             if active_comments - {comment_id}:
                 return "Có comment khác trải qua đoạn này. Cần xử lý thủ công."
-            if active_bookmarks:
-                return "Có bookmark khác trải qua đoạn này. Cần xử lý thủ công."
             break
         if element.tag == qn("w:commentRangeStart"):
             active_comments.add(element.get(qn("w:id")))
         elif element.tag == qn("w:commentRangeEnd"):
             active_comments.discard(element.get(qn("w:id")))
-        elif element.tag == qn("w:bookmarkStart"):
-            active_bookmarks.add(element.get(qn("w:id")))
-        elif element.tag == qn("w:bookmarkEnd"):
-            active_bookmarks.discard(element.get(qn("w:id")))
     if not paragraph.runs or not any(run.text for run in paragraph.runs):
         return "Đoạn nguồn không có chữ để thay."
     if any(element.get(qn("w:type"), "textWrapping") != "textWrapping" for element in paragraph._p.iter(qn("w:br"))):
